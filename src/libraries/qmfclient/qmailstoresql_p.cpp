@@ -6635,6 +6635,12 @@ QMailStoreSql::AttemptResult QMailStoreSql::attemptUpdateFolder(QMailFolder *fol
         if (query.first()) {
             parentFolderId = QMailFolderId(extractValue<quint64>(query.value(0)));
             parentAccountId = QMailAccountId(extractValue<quint64>(query.value(1)));
+
+            if (parentAccountId.isValid()) {
+                modifiedAccountIds->append(parentAccountId);
+            } else {
+                qCWarning(lcMailStore) << "Unable to find parent account for folder" << folder->id();
+            }
         }
     }
 
@@ -6662,15 +6668,6 @@ QMailStoreSql::AttemptResult QMailStoreSql::attemptUpdateFolder(QMailFolder *fol
     }
 
     if (parentFolderId != folder->parentFolderId()) {
-        // QMailAccount contains a copy of the folder data; we need to tell it to reload
-        if (parentFolderId.isValid()) {
-            if (parentAccountId.isValid()) {
-                modifiedAccountIds->append(parentAccountId);
-            } else {
-                qCWarning(lcMailStore) << "Unable to find parent account for folder" << folder->id();
-            }
-        }
-
         if (folder->parentFolderId().isValid() && folder->parentAccountId().isValid()
                 && !modifiedAccountIds->contains(folder->parentAccountId())) {
             modifiedAccountIds->append(folder->parentAccountId());
