@@ -510,11 +510,12 @@ QMailAccount LibAccountManager::account(const QMailAccountId &id) const
 
     account->selectService();
     result.setName(account->displayName());
-    result.setStatus(QMailAccount::Enabled, account->isEnabled());
+    const bool enabled = account->isEnabled();
 
     account->selectService(service);
     result.setMessageType(static_cast<QMailMessageMetaData::MessageType>(account->valueAsInt(QLatin1String("type"))));
     result.setStatus(account->valueAsUInt64(QLatin1String("status")));
+    result.setStatus(QMailAccount::Enabled, enabled);
 
     const bool isDefault = account->valueAsBool(QLatin1String("email/default"));
     const bool canTransmit = account->valueAsBool(QLatin1String("canTransmit"), true);
